@@ -16,7 +16,7 @@ Article 122-1 - David Messager - ISBN : 9782365690744, 2365690742
 La Mort n'attend pas - Peter James - ISBN-9782266227520
 Jeux macabres - Erica Spindler - ISBN : 9782280837897, 2280837897
 Micki Pistorius, une femme sur la trace des serial killers - Stéphane Bourgoin - SBN : 9782863919972, 2863919970
-Femmes tueuses - Stéphane Bourgoin - ISBN : 
+Femmes tueuses - Stéphane Bourgoin - ISBN : 9782265001107
 N'éteins pas la lumière - Bernard Minier - ISBN : 9782845637191, 2845637195
 Glacé - Bernard Minier -ISBN : 9782845635357, 2845635354
 L'Œuvre du mal - Karen Harper - ISBN : 9782280849951, 228084995X
@@ -78,7 +78,7 @@ Une nuit - Trinh Xuan Thuan - ISBN : 9791095438472
 Les Contes du chat perché - Marcel Aymé - ISBN : 
 Candide - Voltaire - ISBN : 
 Contes du jour et de la nuit - Guy de Maupassant - ISBN : 
-Pierre et Jean - Guy de Maupassant - ISBN : 
+Pierre et Jean - Guy de Maupassant - ISBN : 9782080710703
 Le Voyage de Monsieur Perrichon - Eugène Labiche - ISBN : 
 L'Aiguille creuse - Maurice Leblanc - ISBN : 
 La Cicatrice - Bruce Lowery - ISBN : 
@@ -95,7 +95,7 @@ L'Ami retrouvé - Fred Uhlman  - ISBN : 9782070400607
 Moby Dick - Herman Melville - ISBN : 9782070400669
 
 # --- Jeunesse
-Charlie et la chocolaterie - Roald Dahl - 9782075039291, 2075039291
+Charlie et la chocolaterie - Roald Dahl - 9782070334469, 9782075039291, 2075039291
 Charlie et le grand ascenseur de verre - Roald Dahl - ISBN : 9782070330652, 2070330656
 Le Quidditch à travers les âges - Kennilworthy Whisp  - ISBN : 
 le monde des sorciers de JK Rowling La Magie du cinéma  - ISBN : 
