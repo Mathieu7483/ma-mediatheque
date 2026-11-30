@@ -197,6 +197,16 @@ class Database:
             cursor = conn.execute(query, params)
             return [dict(row) for row in cursor.fetchall()]
 
+    def get_book(self, book_id: int) -> dict | None:
+        with self.get_connection() as conn:
+            row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+            return dict(row) if row else None
+
+    def update_book_cover(self, book_id: int, cover_url: str | None):
+        with self.get_connection() as conn:
+            conn.execute("UPDATE books SET cover_url = ? WHERE id = ?", (cover_url, book_id))
+            conn.commit()
+
     def delete_book(self, book_id: int):
         with self.get_connection() as conn:
             conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
