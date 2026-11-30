@@ -25,6 +25,7 @@ import time
 
 import requests
 
+from services.books_service import cover_from_isbn
 from seed_common import (
     MAX_CONSECUTIVE_ERRORS, identity_key, pick_best, prepare_environment,
     read_list, similar, tokens, write_report,
@@ -192,13 +193,19 @@ def main() -> int:
                 else:
                     candidate, sure = pick_best(results, title, author, "author")
                     if by_isbn:
-                        sure = True  # l'ISBN identifie le livre sans ambiguïté
+                        # L'ISBN identifie le livre... sauf s'il est faux : on refuse un résultat dont ni le
+                        # titre ni l'auteur ne ressemblent à la ligne (ex. ISBN de « Femmes tueuses » qui
+                        # renvoie « Envoûtements sur commande »)
+                        sure = similar(title, candidate["title"]) or bool(author and similar(author, candidate["author"]))
+                        if not sure:
+                            reason = f"l'ISBN renvoie un autre livre : {candidate['title']} - {candidate['author']}"
+                            print(f"  -> [ISBN SUSPECT] l'ISBN renvoie : {candidate['title']} - {candidate['author']}")
                     elif not author:
                         # Sans auteur pour recouper, on exige le titre exact (évite un autre livre au titre voisin)
                         sure = tokens(title) == tokens(candidate["title"])
-                    if sure or args.accepter_incertains:
+                    if sure or (args.accepter_incertains and not by_isbn):
                         best = candidate
-                    else:
+                    elif not by_isbn:
                         reason = f"à vérifier, proposition : {candidate['title']} - {candidate['author']}"
                         print(f"  -> [INCERTAIN] proposition : {candidate['title']} - {candidate['author']}")
             if not api_down:
@@ -217,16 +224,23 @@ def main() -> int:
                 skipped += 1
                 continue
 
+            cover = None
+            if isbns and not api_down:
+                for code in isbns:  # pas de fiche en ligne, mais Open Library a peut-être la pochette
+                    cover = cover_from_isbn(code)
+                    if cover:
+                        break
             entry = {
                 "google_id": None, "title": title, "author": author or "Auteur inconnu", "year": None,
-                "summary": "Aucun résumé disponible.", "cover_url": None, "isbn": (isbns[0] if isbns else None), "page_count": None,
+                "summary": "Aucun résumé disponible.", "cover_url": cover, "isbn": (isbns[0] if isbns else None), "page_count": None,
             }
             if not args.dry_run:
                 db.add_book(entry)
             books.append(entry)
             from_list += 1
             as_is.append(clean_line + (f" - ISBN : {', '.join(isbns)}" if isbns else "") + f"  # {reason}")
-            print(f"  -> [{'OK, simulation' if args.dry_run else 'AJOUTÉ TEL QUEL'}] {clean_line}")
+            print(f"  -> [{'OK, simulation' if args.dry_run else 'AJOUTÉ TEL QUEL'}] {clean_line}"
+                  + (" (+ couverture Open Library)" if cover else ""))
             continue
 
         # Résultat sûr de la recherche en ligne
@@ -235,6 +249,13 @@ def main() -> int:
             print(f"  -> [DÉJÀ PRÉSENT] {best['title']} - {best['author']}")
             skipped += 1
             continue
+
+        if not best.get("cover_url") and (best.get("isbn") or isbns) and not api_down:
+            # Fiche Google sans image : on tente Open Library avec l'ISBN du livre
+            for code in [best.get("isbn")] + isbns:
+                best["cover_url"] = cover_from_isbn(code)
+                if best["cover_url"]:
+                    break
 
         entry = {
             "google_id": best.get("google_id"), "title": best["title"], "author": best["author"],
