@@ -35,14 +35,17 @@ NOTE_PATTERN = re.compile(r"\s*\([^)]*(?:confirmer|v[ée]rifier)[^)]*\)\s*$", re
 PLACEHOLDER_AUTHORS = ("auteur non lisible", "auteur collectif", "anonyme", "inconnu")
 
 
-ISBN_LABEL = re.compile(r"\s*(?:[-\t]\s*)?\bISBN(?:-1[03])?\s*[:=]?\s*(?P<codes>[\dXx][\dXx\s,;/-]*)\s*$", re.IGNORECASE)
-ISBN_PLAIN = re.compile(r"(?:\s*[-\t]\s*|\s+)(?P<codes>(?:97[89][-\s]?)?(?:\d[-\s]?){9}[\dXx])\s*$")
+# « ISBN : 978… », « ISBN-978… », « -ISBN : 978… », « SBN : 978… » (faute de frappe), « ISBN : » vide...
+ISBN_LABEL = re.compile(r"(?:\s*[-\t]\s*|\s+|^)\b(?:I?SBN)(?:-?1[03])?\s*[:=-]?\s*(?P<codes>[\dXx,;/\s-]*)$", re.IGNORECASE)
+# ISBN sans étiquette en fin de ligne : « Roald Dahl - 9782070334469, 9782075039291, 2075039291 »
+ISBN_PLAIN = re.compile(r"\s*[-\t]\s*(?P<codes>\d[\d\sXx,;-]{8,}[\dXx])\s*$")
 
 
 def split_isbn(line: str) -> tuple[str, list[str]]:
-    """Détache les ISBN placés en fin de ligne. Formats acceptés :
+    """Détache les ISBN placés en fin de ligne, quel que soit le format :
         Glacé - Bernard Minier - 9782845635357
         Glacé - Bernard Minier - ISBN : 9782845635357, 2845635354
+        Glacé - Bernard Minier - ISBN :      (étiquette vide : simplement retirée)
     Retourne (ligne sans ISBN, liste d'ISBN valides : 10 ou 13 chiffres)."""
     match = ISBN_LABEL.search(line) or ISBN_PLAIN.search(line)
     if not match:
@@ -56,9 +59,10 @@ def split_isbn(line: str) -> tuple[str, list[str]]:
         digits = chunk.replace("-", "").upper()
         if len(digits) == 10 and re.fullmatch(r"\d{9}[\dX]", digits) and digits not in codes:
             codes.append(digits)
-    if not codes:
-        return line, []
-    return line[:match.start()].strip(), codes
+    stripped = line[:match.start()].strip()
+    if not codes and "isbn" not in match.group(0).lower() and "sbn" not in match.group(0).lower():
+        return line, []          # ni étiquette ni code valide : on ne touche pas à la ligne
+    return stripped, codes
 
 
 def split_title_author(line: str) -> tuple[str, str]:
@@ -148,7 +152,7 @@ def main() -> int:
     api_down = args.sans_api  # vrai : on n'appelle plus aucune API
     mode = " (simulation)" if args.dry_run else ""
     print(f"Début de l'importation de {len(lines)} livres{mode}...")
-    added, from_list, skipped, to_fix = 0, 0, 0, []
+    added, from_list, skipped, to_fix, as_is = 0, 0, 0, [], []
     consecutive_errors = 0
 
     for index, line in enumerate(lines, 1):
@@ -221,6 +225,7 @@ def main() -> int:
                 db.add_book(entry)
             books.append(entry)
             from_list += 1
+            as_is.append(clean_line + (f" - ISBN : {', '.join(isbns)}" if isbns else "") + f"  # {reason}")
             print(f"  -> [{'OK, simulation' if args.dry_run else 'AJOUTÉ TEL QUEL'}] {clean_line}")
             continue
 
@@ -249,9 +254,13 @@ def main() -> int:
         print(f"  -> [SUCCÈS] {best['title']} - {best['author']} ({best['year']})")
 
     write_report("livres_a_corriger.txt", to_fix)
+    if not args.dry_run:
+        write_report("livres_tels_quels.txt", as_is)  # livres ajoutés sans fiche : pistes pour vérifier l'ISBN
     detail = f", dont {from_list} tels quels" if from_list else ""
     print(f"\nTerminé : {added + from_list} ajoutés{detail}, {skipped} déjà présents, {len(to_fix)} à corriger"
           f"{' (voir livres_a_corriger.txt)' if to_fix else ''}.")
+    if as_is and not args.dry_run:
+        print("Livres ajoutés sans fiche (ISBN introuvable ou absent) : voir livres_tels_quels.txt")
     if args.dry_run:
         print("(simulation : rien n'a été écrit en base)")
     return 0
