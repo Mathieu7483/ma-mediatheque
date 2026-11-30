@@ -38,36 +38,36 @@ La Vision des Andes - James Redfield - ISBN : 9782290022313
 Manuel du guerrier de la lumière - Paulo Coelho - ISBN : 9782081347694, 2081347695
 
 # --- Guillaume Musso
-Demain - Guillaume Musso - ISBN : 
-Central Park - Guillaume Musso - ISBN : 
-La Vie est un roman - Guillaume Musso - ISBN : 
-La Vie secrète des écrivains - Guillaume Musso - ISBN : 
-La Fille de Brooklyn - Guillaume Musso - ISBN : 
-La Jeune Fille et la Nuit - Guillaume Musso - ISBN : 
-Un appartement à Paris - Guillaume Musso - ISBN :
-L'Inconnue de la Seine - Guillaume Musso - ISBN : 9782380200607, 2380200602
-L'Instant présent - Guillaume Musso - ISBN : 9782845637795, 2845637799
-Parce que je t'aime - Guillaume Musso - ISBN : 9782266179652, 2266179659
-Que serais-je sans toi ? - Guillaume Musso - ISBN : 
-Sauve-moi - Guillaume Musso - ISBN : 
-L'Appel de l'ange - Guillaume Musso - ISBN : 9782266227537, 226622753X
-Et après... - Guillaume Musso - ISBN : 
-Seras-tu là ? - Guillaume Musso - ISBN : 
-Je reviens te chercher - Guillaume Musso - ISBN : 
-Angélique - Guillaume Musso - ISBN : 
-Skidamarink - Guillaume Musso - ISBN : 
+Demain - Guillaume Musso - ISBN : 9782845636224
+Central Park - Guillaume Musso - ISBN : 9782845636767
+La Vie est un roman - Guillaume Musso - ISBN : 9782702165546
+La Vie secrète des écrivains - Guillaume Musso - ISBN : 9782702165485
+La Fille de Brooklyn - Guillaume Musso - ISBN : 9782845638082
+La Jeune Fille et la Nuit - Guillaume Musso - ISBN : 9782702163634
+Un appartement à Paris - Guillaume Musso - ISBN :9782845639614
+L'Inconnue de la Seine - Guillaume Musso - ISBN : 9782702183670
+L'Instant présent - Guillaume Musso - ISBN : 9782845637795
+Parce que je t'aime - Guillaume Musso - ISBN : 9782266210744
+Que serais-je sans toi ? - Guillaume Musso - ISBN : 9782266210751
+Sauve-moi - Guillaume Musso - ISBN : 9782266210768
+L'Appel de l'ange - Guillaume Musso - ISBN : 9782266227537
+Et après... - Guillaume Musso - ISBN : 9782266210720
+Seras-tu là ? - Guillaume Musso - ISBN : 9782266210775
+Je reviens te chercher - Guillaume Musso - ISBN : 9782266210737
+Angélique - Guillaume Musso - ISBN : 9782702183687
+Skidamarink - Guillaume Musso - ISBN : 9782702181829
 
 # --- Romans contemporains
 Et si c'était vrai... - Marc Levy - ISBN : 9782266199544, 2266199544
 Je dirai malgré tout que cette vie fut belle - Jean d'Ormesson - ISBN : 9782072823886, 2072823889
 Dalloway - Tatiana de Rosnay - ISBN : 9782221241707, 2221241703
-La Femme parfaite est une connasse ! - Anne-Sophie Girard et Marie-Aldine Girard - ISBN : 9782290073568, 2290073563
-Nous rêvions juste de liberté - Henri Lœvenbruck - ISBN : 
-La Femme éclaboussée - Dominique Dyens - ISBN : 
-Heureux les heureux - Yasmina Reza - ISBN : 9782286096007, 2286096007
+La Femme parfaite est une connasse ! - Anne-Sophie Girard et Marie-Aldine Girard - ISBN : 9782290059487, 9782290073568, 2290073563
+Nous rêvions juste de liberté - Henri Loevenbruck - ISBN : 9782290119075
+La Femme éclaboussée - Dominique Dyens - ISBN : 9782290318171 
+Heureux les heureux - Yasmina Reza - ISBN : 9782070459582, 9782286096007, 2286096007
 La Mécanique du cœur - Mathias Malzieu - ISBN : 9782290012451, 2290012459
-Women - Charles Bukowski - ISBN : 
-Aucune rencontre n'arrive par hasard - Kay Pollak - ISBN : 9782889059409, 2889059405
+Women - Charles Bukowski - ISBN : 9782253033974
+Aucune rencontre n'arrive par hasard - Kay Pollak - ISBN : 9782883536081, 9782889059409, 2889059405
 Demain j'arrête ! - Gilles Legardinier - ISBN : 9782749941868, 2749941865
 Et soudain tout change - Gilles Legardinier - ISBN : 
 Complètement cramé ! - Gilles Legardinier - ISBN : 9782385770181, 2385770180
@@ -88,11 +88,11 @@ La Mort est mon métier - Robert Merle - ISBN :
 Les Romans de la Table ronde - ISBN : 
 Nouvelles histoires extraordinaires - Edgar Allan Poe - ISBN : 
 L'Odyssée - Homère - ISBN : 
-Le Vieil Homme et la Mer - Ernest Hemingway - ISBN : 
-Thomas l'imposteur - Jean Cocteau  - ISBN : 
-L'Île des esclaves - Marivaux  - ISBN : 
-L'Ami retrouvé - Fred Uhlman  - ISBN : 
-Moby Dick - Herman Melville - ISBN : 
+Le Vieil Homme et la Mer - Ernest Hemingway - ISBN : 9782070360079
+Thomas l'imposteur - Jean Cocteau  - ISBN : 9782070364800
+L'Île des esclaves - Marivaux  - ISBN : 9782253180012
+L'Ami retrouvé - Fred Uhlman  - ISBN : 9782070400607
+Moby Dick - Herman Melville - ISBN : 9782070400669
 
 # --- Jeunesse
 Charlie et la chocolaterie - Roald Dahl - 9782075039291, 2075039291
@@ -134,7 +134,7 @@ Te Patutiki - Teiki Huukena - ISBN :
 Secours au pays du Mont-Blanc - ISBN : 
 Gendarmes : Au cœur de l'action - Christophe Dubois et Claude Dubois - ISBN : 
 Concours de gendarme, catégorie C  - ISBN : 
-S'entraîner aux tests de sélection - ISBN : 
+S'entraîner aux tests de sélection - ISBN : 9782846244688
 
 # --- Informatique, langues
 Apprendre à coder pour les débutants - ISBN : 
@@ -149,8 +149,8 @@ Le russe pour les nuls - ISBN :
 Active Communication in English - A. Spratbrow  - ISBN : 
 
 # --- Guides de voyage
-Crète - Lonely Planet - ISBN : 
-Rome - Lonely Planet - ISBN : 
-Norvège - Le Routard - ISBN : 
-Londres - Le Routard - ISBN : 
-Tunisie - Petit Futé - ISBN : 
+Crète - Lonely Planet - ISBN : 9782816185607
+les meilleures experiences à Rome - Lonely Planet - ISBN : 9782816195897
+Norvège - Le Routard - ISBN : 9782017228011
+Londres et ses environs - Le Routard - ISBN : 9782017188247
+Tunisie - Petit Futé - ISBN : 9782746920866
