@@ -1,10 +1,11 @@
 import os
+import uuid
 from pathlib import Path
 from flask import Flask, flash, redirect, render_template, request, url_for
 import requests
 
 from database import Database
-from services.books_service import search_book
+from services.books_service import cover_from_isbn, search_book
 from services.discogs_service import get_release_details, is_authenticated, search_albums
 from services.tmdb_service import get_details, search_candidates
 
@@ -37,6 +38,11 @@ _load_dotenv_file()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key-mediatheque")
 db = Database()
+
+# Photos de couvertures envoyées depuis la page Livres
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 Mo
+COVERS_DIR = Path(app.static_folder) / "covers"
+LOCAL_COVER_PREFIX = "/static/covers/"
 
 MEDIA_TYPES = {"dvd": "DVD", "cd": "CD", "livre": "Livre"}
 # Page de collection vers laquelle on revient après un ajout
@@ -107,8 +113,91 @@ def delete_cd(album_id):
     return redirect(url_for("cd_list"))
 
 
+def _delete_local_cover(cover_url: str | None) -> None:
+    """Supprime le fichier d'une couverture envoyée par l'utilisateur (jamais une adresse externe)."""
+    if cover_url and cover_url.startswith(LOCAL_COVER_PREFIX):
+        target = COVERS_DIR / Path(cover_url).name
+        if target.is_file():
+            target.unlink()
+
+
+def _image_extension(data: bytes) -> str | None:
+    """Reconnaît l'image à son contenu (pas à son nom) : JPEG, PNG ou WebP."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+@app.route("/livres/<int:book_id>/couverture", methods=["POST"])
+def update_book_cover(book_id):
+    """Change la couverture d'un livre : adresse d'image, photo envoyée, ISBN (Open Library) ou retrait."""
+    book = db.get_book(book_id)
+    if not book:
+        flash("Livre introuvable.", "error")
+        return redirect(url_for("books_list"))
+
+    action = request.form.get("action", "")
+    new_url, error = None, None
+
+    if action == "url":
+        new_url = request.form.get("cover_url", "").strip()
+        if not new_url.lower().startswith(("http://", "https://")):
+            error = "L'adresse de l'image doit commencer par http:// ou https://."
+
+    elif action == "file":
+        upload = request.files.get("cover_file")
+        data = upload.read() if upload else b""
+        extension = _image_extension(data)
+        if not data:
+            error = "Aucun fichier choisi."
+        elif not extension:
+            error = "Format non reconnu : utilise une image JPEG, PNG ou WebP."
+        else:
+            COVERS_DIR.mkdir(parents=True, exist_ok=True)
+            filename = f"book_{book_id}_{uuid.uuid4().hex[:8]}.{extension}"
+            (COVERS_DIR / filename).write_bytes(data)
+            new_url = f"{LOCAL_COVER_PREFIX}{filename}"
+
+    elif action == "isbn":
+        if not book.get("isbn"):
+            error = "Ce livre n'a pas d'ISBN enregistré."
+        else:
+            new_url = cover_from_isbn(book["isbn"])
+            if not new_url:
+                error = "Aucune couverture trouvée pour cet ISBN (ou Open Library est injoignable)."
+
+    elif action == "remove":
+        new_url = None
+
+    else:
+        error = "Action inconnue."
+
+    if error:
+        flash(error, "error")
+        return redirect(url_for("books_list"))
+
+    _delete_local_cover(book.get("cover_url"))
+    db.update_book_cover(book_id, new_url)
+    flash(f"Couverture de « {book['title']} » mise à jour." if new_url else
+          f"Couverture de « {book['title']} » retirée.", "success")
+    return redirect(url_for("books_list"))
+
+
+@app.errorhandler(413)
+def file_too_large(_error):
+    flash("Fichier trop volumineux (8 Mo maximum).", "error")
+    return redirect(url_for("books_list"))
+
+
 @app.route("/livres/delete/<int:book_id>", methods=["POST"])
 def delete_book(book_id):
+    book = db.get_book(book_id)
+    if book:
+        _delete_local_cover(book.get("cover_url"))
     db.delete_book(book_id)
     flash("Le livre a été retiré de la Bibliothèque.", "info")
     return redirect(url_for("books_list"))
