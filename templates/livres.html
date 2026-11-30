@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ma Bibliothèque</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .cover-missing {
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            aspect-ratio: 2 / 3; padding: 1rem; font-size: .9rem; opacity: .7;
+            background: rgba(127, 127, 127, .15); border-bottom: 1px solid rgba(127, 127, 127, .25);
+        }
+        .cover-edit { margin-top: .6rem; font-size: .85rem; }
+        .cover-edit summary { cursor: pointer; opacity: .85; }
+        .cover-edit form { display: flex; flex-direction: column; gap: .35rem; margin: .5rem 0; }
+        .cover-edit input[type="url"], .cover-edit input[type="file"] { width: 100%; font-size: .8rem; }
+        .cover-edit .hint { opacity: .65; font-size: .75rem; margin: 0; }
+        .cover-edit hr { border: 0; border-top: 1px solid rgba(127, 127, 127, .25); margin: .4rem 0; }
+    </style>
 </head>
 <body>
     <header>
@@ -45,7 +58,9 @@
             {% for book in books %}
             <div class="card">
                 {% if book.cover_url %}
-                    <img src="{{ book.cover_url }}" alt="Couverture de {{ book.title }}" class="poster">
+                    <img src="{{ book.cover_url }}" alt="Couverture de {{ book.title }}" class="poster" loading="lazy">
+                {% else %}
+                    <div class="cover-missing">Pas de couverture</div>
                 {% endif %}
                 <div class="card-info">
                     <h3>{{ book.title }} {% if book.year %}<span class="year">({{ book.year }})</span>{% endif %}</h3>
@@ -56,6 +71,39 @@
                     {% if book.summary %}
                         <p class="synopsis">{{ book.summary }}</p>
                     {% endif %}
+
+                    <details class="cover-edit">
+                        <summary>🖼️ Modifier la couverture</summary>
+
+                        <form action="{{ url_for('update_book_cover', book_id=book.id) }}" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="action" value="file">
+                            <label>Photo ou image de ton ordinateur / téléphone</label>
+                            <input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp" required>
+                            <p class="hint">JPEG, PNG ou WebP, 8 Mo maximum.</p>
+                            <button type="submit">Envoyer l'image</button>
+                        </form>
+                        <hr>
+                        <form action="{{ url_for('update_book_cover', book_id=book.id) }}" method="POST">
+                            <input type="hidden" name="action" value="url">
+                            <label>Adresse d'une image trouvée sur internet</label>
+                            <input type="url" name="cover_url" placeholder="https://..." required>
+                            <button type="submit">Utiliser cette adresse</button>
+                        </form>
+                        {% if book.isbn %}
+                        <hr>
+                        <form action="{{ url_for('update_book_cover', book_id=book.id) }}" method="POST">
+                            <input type="hidden" name="action" value="isbn">
+                            <button type="submit">Chercher via l'ISBN ({{ book.isbn }})</button>
+                        </form>
+                        {% endif %}
+                        {% if book.cover_url %}
+                        <hr>
+                        <form action="{{ url_for('update_book_cover', book_id=book.id) }}" method="POST">
+                            <input type="hidden" name="action" value="remove">
+                            <button type="submit">Retirer la couverture</button>
+                        </form>
+                        {% endif %}
+                    </details>
 
                     <form action="{{ url_for('delete_book', book_id=book.id) }}" method="POST" onsubmit="return confirm('Supprimer ce livre ?');">
                         <button type="submit">🗑️ Supprimer</button>
