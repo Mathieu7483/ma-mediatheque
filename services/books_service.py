@@ -6,6 +6,7 @@ import requests
 
 GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
 OPEN_LIBRARY_URL = "https://openlibrary.org/search.json"
+OPEN_LIBRARY_ISBN_COVER_URL = "https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg"
 OPEN_LIBRARY_COVER_URL = "https://covers.openlibrary.org/b/id/{cover_id}-M.jpg"
 DEFAULT_TIMEOUT = 10
 MAX_RETRIES = 2          # nombre de nouvelles tentatives après un 429 / 5xx
@@ -170,6 +171,24 @@ def isbn_variants(isbn: str) -> list[str]:
         check = (11 - total % 11) % 11
         return [isbn, core + ("X" if check == 10 else str(check))]
     return [isbn]
+
+
+def cover_from_isbn(isbn: str | None) -> str | None:
+    """Adresse d'une couverture Open Library pour cet ISBN (sans clé ni quota), ou None.
+    Teste les deux formes de l'ISBN (10 et 13 chiffres) et vérifie que l'image existe."""
+    code = normalize_isbn(isbn or "")
+    if not code:
+        return None
+    for variant in isbn_variants(code):
+        url = OPEN_LIBRARY_ISBN_COVER_URL.format(isbn=variant)
+        try:
+            response = requests.head(url + "?default=false", headers=_HEADERS,
+                                     timeout=DEFAULT_TIMEOUT, allow_redirects=True)
+        except requests.RequestException:
+            return None  # réseau indisponible : inutile d'insister
+        if response.status_code == 200:
+            return url
+    return None
 
 
 def search_book(query: str, max_results: int = 1, lang: str = "fr",
